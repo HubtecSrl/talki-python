@@ -25,6 +25,10 @@ class ServiceCreate:
             description (None | str | Unset): Longer customer-facing description.
             price (None | str | Unset): Price as free text, the way the owner writes it, such as "25€" or "from 25€". Stored
                 as sent.
+            min_notice_hours (int | Unset): Minimum booking notice, in hours (0 to 720). See `Service.min_notice_hours`.
+                Defaults to 0, no notice. Default: 0.
+            min_notice_next_open_day (bool | Unset): Never bookable for today, only from the next day the location is open.
+                See `Service.min_notice_next_open_day`. Defaults to false. Default: False.
             initial_capacity (int | None | Unset): How many bookings of this service can overlap, counting only its own.
                 Talki creates a resource of that capacity for this service alone. Omit it to share the location's default
                 resource, or when sending `resource_ids`.
@@ -37,6 +41,8 @@ class ServiceCreate:
     duration_minutes: int
     description: None | str | Unset = UNSET
     price: None | str | Unset = UNSET
+    min_notice_hours: int | Unset = 0
+    min_notice_next_open_day: bool | Unset = False
     initial_capacity: int | None | Unset = UNSET
     resource_ids: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -57,6 +63,10 @@ class ServiceCreate:
             price = UNSET
         else:
             price = self.price
+
+        min_notice_hours = self.min_notice_hours
+
+        min_notice_next_open_day = self.min_notice_next_open_day
 
         initial_capacity: int | None | Unset
         if isinstance(self.initial_capacity, Unset):
@@ -85,6 +95,10 @@ class ServiceCreate:
             field_dict["description"] = description
         if price is not UNSET:
             field_dict["price"] = price
+        if min_notice_hours is not UNSET:
+            field_dict["min_notice_hours"] = min_notice_hours
+        if min_notice_next_open_day is not UNSET:
+            field_dict["min_notice_next_open_day"] = min_notice_next_open_day
         if initial_capacity is not UNSET:
             field_dict["initial_capacity"] = initial_capacity
         if resource_ids is not UNSET:
@@ -117,6 +131,10 @@ class ServiceCreate:
 
         price = _parse_price(d.pop("price", UNSET))
 
+        min_notice_hours = d.pop("min_notice_hours", UNSET)
+
+        min_notice_next_open_day = d.pop("min_notice_next_open_day", UNSET)
+
         def _parse_initial_capacity(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -148,6 +166,8 @@ class ServiceCreate:
             duration_minutes=duration_minutes,
             description=description,
             price=price,
+            min_notice_hours=min_notice_hours,
+            min_notice_next_open_day=min_notice_next_open_day,
             initial_capacity=initial_capacity,
             resource_ids=resource_ids,
         )
@@ -180,5 +200,7 @@ class ServiceCreateDict(TypedDict, total=False):
     duration_minutes: Required[int]
     description: str | None
     price: str | None
+    min_notice_hours: int
+    min_notice_next_open_day: bool
     initial_capacity: int | None
     resource_ids: Sequence[str] | None

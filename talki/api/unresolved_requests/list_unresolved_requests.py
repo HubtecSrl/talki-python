@@ -6,6 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_unresolved_requests_kind_type_0 import ListUnresolvedRequestsKindType0
 from ...models.unresolved_request_list import UnresolvedRequestList
 from ...models.unresolved_request_status import UnresolvedRequestStatus
 from ...types import UNSET, Response, Unset
@@ -16,6 +17,7 @@ def _get_kwargs(
     limit: int | Unset = 50,
     cursor: None | str | Unset = UNSET,
     status: None | UnresolvedRequestStatus | Unset = UNSET,
+    kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
     location_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -42,6 +44,15 @@ def _get_kwargs(
     else:
         json_status = status
     params["status"] = json_status
+
+    json_kind: None | str | Unset
+    if isinstance(kind, Unset):
+        json_kind = UNSET
+    elif isinstance(kind, ListUnresolvedRequestsKindType0):
+        json_kind = kind.value
+    else:
+        json_kind = kind
+    params["kind"] = json_kind
 
     json_location_id: None | str | Unset
     if isinstance(location_id, Unset):
@@ -143,6 +154,7 @@ def sync_detailed(
     limit: int | Unset = 50,
     cursor: None | str | Unset = UNSET,
     status: None | UnresolvedRequestStatus | Unset = UNSET,
+    kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
     location_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | UnresolvedRequestList]:
@@ -161,6 +173,9 @@ def sync_detailed(
             `dismissed`. Omit to get all of them — which is what an incremental sync needs, since a
             request being closed is the change you most need to see. Use this only for a point-in-time
             snapshot of the open list.
+        kind (ListUnresolvedRequestsKindType0 | None | Unset): Restrict to `question` or
+            `callback` requests. Omit to get every kind. A request's kind never changes, so a sync
+            filtered by it misses nothing of that kind.
         location_id (None | str | Unset): Only the records of this location, an id from `GET
             /v1/locations` (inactive ones included). Omit for every location: each record carries its
             `location_id`. Allowed on the change feed, because a record never changes location; a
@@ -180,6 +195,7 @@ def sync_detailed(
         limit=limit,
         cursor=cursor,
         status=status,
+        kind=kind,
         location_id=location_id,
         talki_version=talki_version,
     )
@@ -197,6 +213,7 @@ def sync(
     limit: int | Unset = 50,
     cursor: None | str | Unset = UNSET,
     status: None | UnresolvedRequestStatus | Unset = UNSET,
+    kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
     location_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> ErrorEnvelope | UnresolvedRequestList | None:
@@ -215,6 +232,9 @@ def sync(
             `dismissed`. Omit to get all of them — which is what an incremental sync needs, since a
             request being closed is the change you most need to see. Use this only for a point-in-time
             snapshot of the open list.
+        kind (ListUnresolvedRequestsKindType0 | None | Unset): Restrict to `question` or
+            `callback` requests. Omit to get every kind. A request's kind never changes, so a sync
+            filtered by it misses nothing of that kind.
         location_id (None | str | Unset): Only the records of this location, an id from `GET
             /v1/locations` (inactive ones included). Omit for every location: each record carries its
             `location_id`. Allowed on the change feed, because a record never changes location; a
@@ -235,6 +255,7 @@ def sync(
         limit=limit,
         cursor=cursor,
         status=status,
+        kind=kind,
         location_id=location_id,
         talki_version=talki_version,
     ).parsed
@@ -246,6 +267,7 @@ async def asyncio_detailed(
     limit: int | Unset = 50,
     cursor: None | str | Unset = UNSET,
     status: None | UnresolvedRequestStatus | Unset = UNSET,
+    kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
     location_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | UnresolvedRequestList]:
@@ -264,6 +286,9 @@ async def asyncio_detailed(
             `dismissed`. Omit to get all of them — which is what an incremental sync needs, since a
             request being closed is the change you most need to see. Use this only for a point-in-time
             snapshot of the open list.
+        kind (ListUnresolvedRequestsKindType0 | None | Unset): Restrict to `question` or
+            `callback` requests. Omit to get every kind. A request's kind never changes, so a sync
+            filtered by it misses nothing of that kind.
         location_id (None | str | Unset): Only the records of this location, an id from `GET
             /v1/locations` (inactive ones included). Omit for every location: each record carries its
             `location_id`. Allowed on the change feed, because a record never changes location; a
@@ -283,6 +308,7 @@ async def asyncio_detailed(
         limit=limit,
         cursor=cursor,
         status=status,
+        kind=kind,
         location_id=location_id,
         talki_version=talki_version,
     )
@@ -298,6 +324,7 @@ async def asyncio(
     limit: int | Unset = 50,
     cursor: None | str | Unset = UNSET,
     status: None | UnresolvedRequestStatus | Unset = UNSET,
+    kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
     location_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> ErrorEnvelope | UnresolvedRequestList | None:
@@ -316,6 +343,9 @@ async def asyncio(
             `dismissed`. Omit to get all of them — which is what an incremental sync needs, since a
             request being closed is the change you most need to see. Use this only for a point-in-time
             snapshot of the open list.
+        kind (ListUnresolvedRequestsKindType0 | None | Unset): Restrict to `question` or
+            `callback` requests. Omit to get every kind. A request's kind never changes, so a sync
+            filtered by it misses nothing of that kind.
         location_id (None | str | Unset): Only the records of this location, an id from `GET
             /v1/locations` (inactive ones included). Omit for every location: each record carries its
             `location_id`. Allowed on the change feed, because a record never changes location; a
@@ -337,6 +367,7 @@ async def asyncio(
             limit=limit,
             cursor=cursor,
             status=status,
+            kind=kind,
             location_id=location_id,
             talki_version=talki_version,
         )

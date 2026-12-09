@@ -51,6 +51,13 @@ class Service:
                 unnamed.
             min_quantity (int): Smallest count a booking may carry.
             max_quantity (int | None): Largest count a booking may carry. Null = no per-booking cap.
+            min_notice_hours (int): Minimum booking notice, in hours: a booking through this API or by the assistant must
+                start at least this many hours from now. 0 means no notice. Combined with `min_notice_next_open_day`, the later
+                of the two bounds applies. The business can still book any time in Talki itself. A booking that starts too soon
+                is refused with `too_soon`, and `GET /v1/availability` offers nothing before the bound.
+            min_notice_next_open_day (bool): True when the service cannot be booked for today: the earliest start is the
+                opening of the first day after today on which its location is open, by its opening hours and closures (so a
+                closed Sunday or a holiday is skipped). Same refusal and availability rules as `min_notice_hours`.
             is_active (bool): False when the business has switched the service off. It is still published — see the note on
                 this object — but it is not bookable and should not be offered.
             created_at (datetime.datetime): When the service was added, RFC 3339 UTC.
@@ -74,6 +81,8 @@ class Service:
     quantity_label: None | str
     min_quantity: int
     max_quantity: int | None
+    min_notice_hours: int
+    min_notice_next_open_day: bool
     is_active: bool
     created_at: datetime.datetime
     updated_at: datetime.datetime
@@ -125,6 +134,10 @@ class Service:
         max_quantity: int | None
         max_quantity = self.max_quantity
 
+        min_notice_hours = self.min_notice_hours
+
+        min_notice_next_open_day = self.min_notice_next_open_day
+
         is_active = self.is_active
 
         created_at = self.created_at.isoformat()
@@ -151,6 +164,8 @@ class Service:
                 "quantity_label": quantity_label,
                 "min_quantity": min_quantity,
                 "max_quantity": max_quantity,
+                "min_notice_hours": min_notice_hours,
+                "min_notice_next_open_day": min_notice_next_open_day,
                 "is_active": is_active,
                 "created_at": created_at,
                 "updated_at": updated_at,
@@ -252,6 +267,10 @@ class Service:
 
         max_quantity = _parse_max_quantity(d.pop("max_quantity"))
 
+        min_notice_hours = d.pop("min_notice_hours")
+
+        min_notice_next_open_day = d.pop("min_notice_next_open_day")
+
         is_active = d.pop("is_active")
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
@@ -275,6 +294,8 @@ class Service:
             quantity_label=quantity_label,
             min_quantity=min_quantity,
             max_quantity=max_quantity,
+            min_notice_hours=min_notice_hours,
+            min_notice_next_open_day=min_notice_next_open_day,
             is_active=is_active,
             created_at=created_at,
             updated_at=updated_at,

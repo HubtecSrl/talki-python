@@ -5,6 +5,7 @@ from functools import cached_property
 
 from ... import _resource
 from ... import pagination as _pagination
+from ...models.list_unresolved_requests_kind_type_0 import ListUnresolvedRequestsKindType0
 from ...models.unresolved_request import UnresolvedRequest
 from ...models.unresolved_request_list import UnresolvedRequestList
 from ...models.unresolved_request_status import UnresolvedRequestStatus
@@ -93,6 +94,7 @@ class UnresolvedRequestsResourceWithRawResponse(_resource.Resource):
         limit: int | Unset = 50,
         cursor: None | str | Unset = UNSET,
         status: None | UnresolvedRequestStatus | Unset = UNSET,
+        kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
         location_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> _resource.RawResponse[_pagination.Page[UnresolvedRequest]]:
@@ -105,6 +107,7 @@ class UnresolvedRequestsResourceWithRawResponse(_resource.Resource):
                     limit=limit,
                     cursor=cursor,
                     status=status,
+                    kind=kind,
                     location_id=location_id,
                     talki_version=talki_version,
                 )
@@ -116,6 +119,7 @@ class UnresolvedRequestsResourceWithRawResponse(_resource.Resource):
                 limit=limit,
                 cursor=cursor,
                 status=status,
+                kind=kind,
                 location_id=location_id,
                 talki_version=talki_version,
             )
@@ -251,6 +255,7 @@ class UnresolvedRequestsResource(_resource.Resource):
         limit: int | Unset = 50,
         cursor: None | str | Unset = UNSET,
         status: None | UnresolvedRequestStatus | Unset = UNSET,
+        kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
         location_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> _pagination.Page[UnresolvedRequest]:
@@ -269,6 +274,9 @@ class UnresolvedRequestsResource(_resource.Resource):
                 `dismissed`. Omit to get all of them — which is what an incremental sync needs, since a
                 request being closed is the change you most need to see. Use this only for a point-in-time
                 snapshot of the open list.
+            kind (ListUnresolvedRequestsKindType0 | None | Unset): Restrict to `question` or
+                `callback` requests. Omit to get every kind. A request's kind never changes, so a sync
+                filtered by it misses nothing of that kind.
             location_id (None | str | Unset): Only the records of this location, an id from `GET
                 /v1/locations` (inactive ones included). Omit for every location: each record carries its
                 `location_id`. Allowed on the change feed, because a record never changes location; a
@@ -289,6 +297,7 @@ class UnresolvedRequestsResource(_resource.Resource):
                 limit=limit,
                 cursor=cursor,
                 status=status,
+                kind=kind,
                 location_id=location_id,
                 talki_version=talki_version,
             )
@@ -361,6 +370,7 @@ class AsyncUnresolvedRequestsResourceWithRawResponse(_resource.Resource):
         limit: int | Unset = 50,
         cursor: None | str | Unset = UNSET,
         status: None | UnresolvedRequestStatus | Unset = UNSET,
+        kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
         location_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> _resource.RawResponse[_pagination.AsyncPage[UnresolvedRequest]]:
@@ -373,6 +383,7 @@ class AsyncUnresolvedRequestsResourceWithRawResponse(_resource.Resource):
                     limit=limit,
                     cursor=cursor,
                     status=status,
+                    kind=kind,
                     location_id=location_id,
                     talki_version=talki_version,
                 )
@@ -384,6 +395,7 @@ class AsyncUnresolvedRequestsResourceWithRawResponse(_resource.Resource):
                 limit=limit,
                 cursor=cursor,
                 status=status,
+                kind=kind,
                 location_id=location_id,
                 talki_version=talki_version,
             )
@@ -519,6 +531,7 @@ class AsyncUnresolvedRequestsResource(_resource.Resource):
         limit: int | Unset = 50,
         cursor: None | str | Unset = UNSET,
         status: None | UnresolvedRequestStatus | Unset = UNSET,
+        kind: ListUnresolvedRequestsKindType0 | None | Unset = UNSET,
         location_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> _pagination.AsyncPager[UnresolvedRequest]:
@@ -537,6 +550,9 @@ class AsyncUnresolvedRequestsResource(_resource.Resource):
                 `dismissed`. Omit to get all of them — which is what an incremental sync needs, since a
                 request being closed is the change you most need to see. Use this only for a point-in-time
                 snapshot of the open list.
+            kind (ListUnresolvedRequestsKindType0 | None | Unset): Restrict to `question` or
+                `callback` requests. Omit to get every kind. A request's kind never changes, so a sync
+                filtered by it misses nothing of that kind.
             location_id (None | str | Unset): Only the records of this location, an id from `GET
                 /v1/locations` (inactive ones included). Omit for every location: each record carries its
                 `location_id`. Allowed on the change feed, because a record never changes location; a
@@ -559,6 +575,7 @@ class AsyncUnresolvedRequestsResource(_resource.Resource):
                     limit=limit,
                     cursor=cursor,
                     status=status,
+                    kind=kind,
                     location_id=location_id,
                     talki_version=talki_version,
                 )

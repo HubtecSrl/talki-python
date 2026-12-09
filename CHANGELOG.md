@@ -3,6 +3,46 @@
 This package follows [semantic versioning](https://semver.org). The API
 version each release targets by default is `talki.API_VERSION`.
 
+## 0.9.0b1 — 2026-12-09
+
+For API version `2026-10-01`, as 0.8.0b1, with what has been added to it since.
+No method was renamed or removed. `Service`, `PendingContact` and
+`UnresolvedRequest` gained required fields, which code building one of them by
+hand must pass, by keyword: they sit between existing fields.
+
+- `Service.min_notice_hours` and `Service.min_notice_next_open_day`: a
+  service's minimum booking notice. A booking made through the API or by the
+  assistant must start at least `min_notice_hours` from now (0, the default,
+  means no notice); with `min_notice_next_open_day` true it cannot be for
+  today, only from the next day the location is open. With both set, the later
+  bound applies. Set them with `services.create(body=…)` and
+  `services.update(…, body=…)` (hours from 0 to 720). The business can still
+  book inside the notice in the Talki app, so an appointment you read can start
+  sooner than one you could book.
+- `appointments.create()` and `appointments.reschedule()` raise
+  `ConflictError` with code `too_soon` for a start inside the service's notice,
+  and `availability.get()` offers nothing before it. `ErrorDetail.code` lists
+  `too_soon`.
+- `UnresolvedRequest.kind`: `question`, an answer the assistant could not give,
+  or `callback`, a caller who wanted something the call did not do (a booking
+  with no suitable time, a quote) and agreed to be called back. For a
+  `callback`, `question` says what they wanted and why the call did not do it.
+  A request's kind never changes; older requests are all `question`. `kind` is
+  a `str`: treat a value you do not know as a request to handle all the same.
+  `unresolved_requests.list(kind=…)` returns one kind only; pass a
+  `ListUnresolvedRequestsKindType0`, such as
+  `ListUnresolvedRequestsKindType0.CALLBACK`.
+- `PendingContact.heard_at`: when the name it holds was heard, the start of
+  the call `call_id` names. A later call from the same number moves the
+  pending contact to that call (`call_id` and `heard_at` follow it, and it
+  sends `pending_contact.updated`); `created_at` stays when a name was first
+  heard from that number. `calls.delete()` now deletes only the pending
+  contact last heard on that call: one heard again on a later call stays.
+- `AccountUpdate.business_information` takes up to 4,000 characters (was
+  2,000) and `AccountUpdate.instructions` up to 2,000 (was 600).
+  `Account.call_opening`'s docstring says which fixed words follow the opening
+  and how the two are joined.
+
 ## 0.8.0b1 — 2026-11-25
 
 - `talki.agent_tools`: choose which of your app's tools the assistant may call

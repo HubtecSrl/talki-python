@@ -24,14 +24,19 @@ class UnresolvedRequest:
             source (str): Where the question was asked: `call`, on a call the assistant answered, or `whatsapp`, in a
                 WhatsApp chat it answered on the business's number. It never changes. Other values may be added: treat one you
                 do not know as a request to handle all the same.
+            kind (str): What the request asks of the business: `question`, an answer the assistant could not give, or
+                `callback`, a call back to a caller who wanted something done that the call did not do (a booking with no
+                suitable time, a quote, a proposal) and agreed to be contacted. It never changes. Requests from before callbacks
+                existed are all `question`. Other values may be added: treat one you do not know as a request to handle all the
+                same.
             call_id (None | str): The call it was raised on, readable through `GET /v1/calls/{id}` with `calls:read`. Null
                 for a request from WhatsApp, and once the call has aged out of retention.
             whatsapp_conversation_id (None | str): The WhatsApp conversation it was raised in, readable through `GET
                 /v1/whatsapp/conversations/{id}` with `whatsapp:read`. Null for a request from a call, and once the conversation
                 is deleted: the request stays.
             caller_phone (None | str): E.164 number to call back, as presented. Null when the caller withheld it.
-            question (str): What the caller wanted to know, as the assistant recorded it. One line written by the assistant,
-                not a transcript and never a quote.
+            question (str): What the caller wanted to know, or for a `callback` what they wanted and why the call did not do
+                it, as the assistant recorded it. One line written by the assistant, not a transcript and never a quote.
             status (UnresolvedRequestStatus): `open` — waiting on the business. `resolved` — dealt with. `dismissed` —
                 closed without action.
             answer (None | str): What the business told the caller, noted when the request was resolved. Null when none was
@@ -46,6 +51,7 @@ class UnresolvedRequest:
     id: str
     location_id: str
     source: str
+    kind: str
     call_id: None | str
     whatsapp_conversation_id: None | str
     caller_phone: None | str
@@ -62,6 +68,8 @@ class UnresolvedRequest:
         location_id = self.location_id
 
         source = self.source
+
+        kind = self.kind
 
         call_id: None | str
         call_id = self.call_id
@@ -94,6 +102,7 @@ class UnresolvedRequest:
                 "id": id,
                 "location_id": location_id,
                 "source": source,
+                "kind": kind,
                 "call_id": call_id,
                 "whatsapp_conversation_id": whatsapp_conversation_id,
                 "caller_phone": caller_phone,
@@ -115,6 +124,8 @@ class UnresolvedRequest:
         location_id = d.pop("location_id")
 
         source = d.pop("source")
+
+        kind = d.pop("kind")
 
         def _parse_call_id(data: object) -> None | str:
             if data is None:
@@ -169,6 +180,7 @@ class UnresolvedRequest:
             id=id,
             location_id=location_id,
             source=source,
+            kind=kind,
             call_id=call_id,
             whatsapp_conversation_id=whatsapp_conversation_id,
             caller_phone=caller_phone,

@@ -21,8 +21,11 @@ class PendingContact:
                 be approved, only discarded.
             first_name (None | str): The given name heard, or null.
             last_name (None | str): The family name heard, or null.
-            call_id (None | str): The call it was heard on, or null once that call has aged out.
-            created_at (datetime.datetime): When it was first heard, RFC 3339 UTC.
+            call_id (None | str): The latest call the name was heard on, or null once that call has aged out. A later call
+                from the same number moves it to that call.
+            created_at (datetime.datetime): When a name was first heard from this number, RFC 3339 UTC.
+            heard_at (datetime.datetime): When the name it holds was heard: the start of the call `call_id` names, RFC 3339
+                UTC.
     """
 
     id: str
@@ -31,6 +34,7 @@ class PendingContact:
     last_name: None | str
     call_id: None | str
     created_at: datetime.datetime
+    heard_at: datetime.datetime
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -50,6 +54,8 @@ class PendingContact:
 
         created_at = self.created_at.isoformat()
 
+        heard_at = self.heard_at.isoformat()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -60,6 +66,7 @@ class PendingContact:
                 "last_name": last_name,
                 "call_id": call_id,
                 "created_at": created_at,
+                "heard_at": heard_at,
             }
         )
 
@@ -100,6 +107,8 @@ class PendingContact:
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
+        heard_at = datetime.datetime.fromisoformat(d.pop("heard_at"))
+
         pending_contact = cls(
             id=id,
             phone_number=phone_number,
@@ -107,6 +116,7 @@ class PendingContact:
             last_name=last_name,
             call_id=call_id,
             created_at=created_at,
+            heard_at=heard_at,
         )
 
         pending_contact.additional_properties = d
