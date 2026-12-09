@@ -43,9 +43,10 @@ class AccountUpdate:
             greeting (None | str | Unset): Replaces the greeting. May contain `{company_name}` and `{owner_name}`. Leading
                 and trailing whitespace is removed. Send `null` or an empty string to clear it.
             call_opening (None | str | Unset): Replaces the opening, at most 160 characters once runs of whitespace are
-                collapsed to one space. May contain `{company_name}` and `{owner_name}`. Setting one needs a plan that includes
-                a custom opening, or the request is refused with `plan_feature_unavailable`. Send `null` or an empty string to
-                go back to the default, which every plan may do.
+                collapsed to one space. Talki completes it with the virtual-assistant statement as described for `call_opening`
+                on the account. May contain `{company_name}` and `{owner_name}`. Setting one needs a plan that includes a custom
+                opening, or the request is refused with `plan_feature_unavailable`. Send `null` or an empty string to go back to
+                the default, which every plan may do.
             multilingual_enabled (bool | Unset): Cannot be null.
             service_area (None | str | Unset): Replaces the service area. Send `null` or an empty string to clear it.
             transfer_numbers (list[TransferNumberInput] | Unset): The whole list, replacing every existing entry. Send an

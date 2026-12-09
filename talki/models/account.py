@@ -58,8 +58,14 @@ class Account:
                 assistant adds nothing after the opening.
             call_opening (None | str): The start of the first sentence a caller hears, such as "Buongiorno, sono Isa". Talki
                 always completes it with a fixed statement that the caller is speaking to a virtual assistant, which cannot be
-                changed. Null means the default opening, "Buongiorno, sta parlando con Talki". A custom opening is spoken only
-                while the account's plan includes it; otherwise the default is used and this value is kept.
+                changed: "l'assistente virtuale di" and the name chosen by `answers_as`, or "un assistente virtuale" when there
+                is no name, then a full stop. Trailing punctuation is removed from the opening and the two parts are joined as
+                one sentence. An opening that ends on "sono", "è", "parla", "risponde" or "con" is followed by a space: "Ciao,
+                sono l'assistente virtuale di Studio Rossi." One that is only a greeting, such as "Ciao" or "Buongiorno a
+                tutti", is followed by ", sono": "Ciao, sono l'assistente virtuale di Studio Rossi." Any other opening, such as
+                one that ends on a name, is followed by a comma: "Buongiorno, sono Isa, l'assistente virtuale di Studio Rossi."
+                Null means the default opening, "Buongiorno, sta parlando con Talki". A custom opening is spoken only while the
+                account's plan includes it; otherwise the default is used and this value is kept.
             multilingual_enabled (bool): True when the assistant may switch to English, French, German or Spanish to follow
                 the caller. False keeps every call in Italian. The opening is always in Italian.
             languages (AccountLanguages): The languages the assistant speaks on calls, ISO 639-1. Read only: change them

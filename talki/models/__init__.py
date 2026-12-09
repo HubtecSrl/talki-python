@@ -83,6 +83,7 @@ from .inbox_status import InboxStatus
 from .line_status import LineStatus
 from .list_closures_kind import ListClosuresKind
 from .list_documents_source_type_0 import ListDocumentsSourceType0
+from .list_unresolved_requests_kind_type_0 import ListUnresolvedRequestsKindType0
 from .location import Location
 from .location_line import LocationLine
 from .location_list import LocationList
@@ -256,6 +257,7 @@ __all__ = (
     "LineStatus",
     "ListClosuresKind",
     "ListDocumentsSourceType0",
+    "ListUnresolvedRequestsKindType0",
     "Location",
     "LocationLine",
     "LocationList",

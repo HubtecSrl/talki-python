@@ -26,6 +26,10 @@ class ServiceUpdate:
                 one off is `is_active: false`.
             is_active (bool | Unset): Switch the service off or on. An inactive service cannot be booked, by you or by the
                 assistant, but still appears in `GET /v1/services` with `is_active: false`.
+            min_notice_hours (int | Unset): Minimum booking notice, in hours (0 to 720; 0 removes it). See
+                `Service.min_notice_hours`. Cannot be null.
+            min_notice_next_open_day (bool | Unset): Never bookable for today, only from the next day the location is open.
+                See `Service.min_notice_next_open_day`. Cannot be null.
     """
 
     name: str | Unset = UNSET
@@ -33,6 +37,8 @@ class ServiceUpdate:
     price: None | str | Unset = UNSET
     duration_minutes: int | Unset = UNSET
     is_active: bool | Unset = UNSET
+    min_notice_hours: int | Unset = UNSET
+    min_notice_next_open_day: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -54,6 +60,10 @@ class ServiceUpdate:
 
         is_active = self.is_active
 
+        min_notice_hours = self.min_notice_hours
+
+        min_notice_next_open_day = self.min_notice_next_open_day
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -67,6 +77,10 @@ class ServiceUpdate:
             field_dict["duration_minutes"] = duration_minutes
         if is_active is not UNSET:
             field_dict["is_active"] = is_active
+        if min_notice_hours is not UNSET:
+            field_dict["min_notice_hours"] = min_notice_hours
+        if min_notice_next_open_day is not UNSET:
+            field_dict["min_notice_next_open_day"] = min_notice_next_open_day
 
         return field_dict
 
@@ -97,12 +111,18 @@ class ServiceUpdate:
 
         is_active = d.pop("is_active", UNSET)
 
+        min_notice_hours = d.pop("min_notice_hours", UNSET)
+
+        min_notice_next_open_day = d.pop("min_notice_next_open_day", UNSET)
+
         service_update = cls(
             name=name,
             description=description,
             price=price,
             duration_minutes=duration_minutes,
             is_active=is_active,
+            min_notice_hours=min_notice_hours,
+            min_notice_next_open_day=min_notice_next_open_day,
         )
 
         service_update.additional_properties = d
@@ -134,3 +154,5 @@ class ServiceUpdateDict(TypedDict, total=False):
     price: str | None
     duration_minutes: int
     is_active: bool
+    min_notice_hours: int
+    min_notice_next_open_day: bool
