@@ -8,7 +8,7 @@ version each release targets by default is `talki.API_VERSION`.
 For API version `2026-10-01`, as 0.8.0b1, with what has been added to it since.
 No method was renamed or removed. `Service`, `PendingContact` and
 `UnresolvedRequest` gained required fields, which code building one of them by
-hand must pass.
+hand must pass, by keyword: they sit between existing fields.
 
 - `Service.min_notice_hours` and `Service.min_notice_next_open_day`: a
   service's minimum booking notice. A booking made through the API or by the
@@ -29,8 +29,9 @@ hand must pass.
   `callback`, `question` says what they wanted and why the call did not do it.
   A request's kind never changes; older requests are all `question`. `kind` is
   a `str`: treat a value you do not know as a request to handle all the same.
-  `unresolved_requests.list(kind=…)` returns one kind only
-  (`ListUnresolvedRequestsKindType0`, or the string).
+  `unresolved_requests.list(kind=…)` returns one kind only; pass a
+  `ListUnresolvedRequestsKindType0`, such as
+  `ListUnresolvedRequestsKindType0.CALLBACK`.
 - `PendingContact.heard_at`: when the name it holds was heard, the start of
   the call `call_id` names. A later call from the same number moves the
   pending contact to that call (`call_id` and `heard_at` follow it, and it
