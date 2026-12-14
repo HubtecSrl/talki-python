@@ -268,12 +268,12 @@ async for page in talki.appointments.list(cursor=stored).iter_pages():
 For the operations themselves, `pages` and `rows` (`apages` and `arows`) do the
 same: `rows(pages(list_calls.sync_detailed, client=talki.client, limit=100))`.
 
-The change feeds (appointments, contacts, services, resources, unresolved
-requests, and calls with `sync=True`) return `next_cursor` on every non-empty
-page, the last included: store every non-null one and resume from it. Keep the
-filters the same for a whole walk. A cursor used with another `location_id` is
-refused; any other changed filter is accepted and skips the rows the first
-walk filtered out.
+The change feeds (appointments, contacts, services, resources, staff members,
+unresolved requests, and calls with `sync=True`) return `next_cursor` on every
+non-empty page, the last included: store every non-null one and resume from
+it. Keep the filters the same for a whole walk. A cursor used with another
+`location_id` is refused; any other changed filter is accepted and skips the
+rows the first walk filtered out.
 
 ## Files in the knowledge base
 

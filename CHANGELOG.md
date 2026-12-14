@@ -3,6 +3,40 @@
 This package follows [semantic versioning](https://semver.org). The API
 version each release targets by default is `talki.API_VERSION`.
 
+## Unreleased
+
+For API version `2026-10-01`, with what has been added to it since 0.9.0b1. No
+method was renamed or removed. `Appointment` gained two required fields,
+`staff_member_id` and `staff_requested`, which code building one by hand must
+pass, by keyword: they sit between `quantity` and `call_id`.
+
+- `talki.staff_members`: the people of each location who take bookings.
+  `list()` walks their change feed (pass a stored `cursor` to resume, and
+  `location_id=` for one location); `get()`, `create(body=…, location_id=…)`,
+  `update()` and `delete()` act on one member, a `StaffMember` with `name`,
+  `colour` (a palette key), `is_active`, `sort_order`, `working_hours` (a list
+  of `WorkingHoursSlot`, or None for the location's hours) and `service_ids`.
+  `replace_services(id, body={"service_ids": [...]})` replaces the services a
+  member does. A deleted member leaves the feed without a trace: walk it again
+  from the start to find deletions.
+- Time off: `list_time_off(id, from_=…, to=…)`, `create_time_off()`,
+  `update_time_off()` and `delete_time_off()`, each a `StaffTimeOff`: whole
+  days (`all_day` with `start_date` and `end_date`) or an exact range
+  (`start_at` and `end_at`), with an optional `note` that callers never hear.
+- These calls need the new scopes `staff:read` and `staff:write`.
+- `Appointment.staff_member_id`, the member doing the booking (None when no
+  one in particular does it), and `Appointment.staff_requested`, true when the
+  client asked for that member by name.
+- `appointments.create()` and `appointments.reschedule()` take
+  `staff_member_id` in the body to ask for a member; `availability.get()` takes
+  `staff_member_id=` to offer only the times that member is free.
+- `ErrorDetail.code` lists `staff_name_taken`,
+  `staff_member_has_upcoming_bookings`, `staff_unavailable` and
+  `staff_member_unavailable` (`ConflictError`), and
+  `staff_member_not_qualified` (`InvalidRequestError`). An unknown member or
+  time off raises `InvalidRequestError` with `resource_not_found`, as for any
+  other id.
+
 ## 0.9.0b1 — 2026-12-09
 
 For API version `2026-10-01`, as 0.8.0b1, with what has been added to it since.

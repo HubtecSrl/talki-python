@@ -15,7 +15,17 @@ import pytest
 import talki.api
 from talki import AsyncTalki, ConflictError, InvalidRequestError, RawResponse, Talki, _resource
 from talki.api import AsyncResources, Resources
-from talki.models import CallCount, CallerRuleKind, Contact, Tag, TagCreate, WorkingHours, WorkingHoursSlot
+from talki.models import (
+    Appointment,
+    CallCount,
+    CallerRuleKind,
+    Contact,
+    StaffMember,
+    Tag,
+    TagCreate,
+    WorkingHours,
+    WorkingHoursSlot,
+)
 from talki.pagination import AsyncPage, AsyncPager, Page, PaginationError, position
 from talki.types import UNSET, File
 
@@ -64,6 +74,18 @@ METHODS = {
     "resources": ["create", "delete", "get", "list", "update"],
     "sandbox": ["create_call", "list_scenarios", "reset"],
     "services": ["create", "delete", "get", "list", "update"],
+    "staff_members": [
+        "create",
+        "create_time_off",
+        "delete",
+        "delete_time_off",
+        "get",
+        "list",
+        "list_time_off",
+        "replace_services",
+        "update",
+        "update_time_off",
+    ],
     "tags": ["create", "delete", "list", "tag_contact", "untag_contact", "update"],
     "unresolved_requests": ["get", "list", "teach", "update"],
     "usage": ["get", "get_history"],
@@ -629,6 +651,145 @@ def test_agent_tools_go_out_with_an_access_token_and_an_explicit_null():
     assert request.headers["Authorization"] == "Bearer talki_at_x"
     assert json.loads(request.read()) == {"enabled": None}
     assert tools.inherited and tools.location_id == location
+
+
+STAFF_MEMBER = {
+    "id": "00000000-0000-0000-0000-0000000000ee",
+    "location_id": "11111111-1111-1111-1111-111111111111",
+    "name": "Giulia",
+    "colour": "teal",
+    "is_active": True,
+    "sort_order": 0,
+    "working_hours": [{"days": [1, 2, 3], "start": "09:00", "end": "13:00"}],
+    "service_ids": ["00000000-0000-0000-0000-000000000001"],
+    "created_at": "2026-10-01T08:00:00+00:00",
+    "updated_at": "2026-10-01T08:00:00+00:00",
+}
+
+
+def test_staff_members_are_written_with_their_hours_services_and_time_off():
+    member = STAFF_MEMBER["id"]
+    time_off = {
+        "id": "00000000-0000-0000-0000-0000000000ff",
+        "staff_member_id": member,
+        "all_day": True,
+        "start_date": "2026-12-24",
+        "end_date": "2026-12-26",
+        "start_at": "2026-12-23T23:00:00Z",
+        "end_at": "2026-12-26T23:00:00Z",
+        "note": None,
+        "created_at": "2026-10-01T08:00:00+00:00",
+        "updated_at": "2026-10-01T08:00:00+00:00",
+    }
+    server = Server(
+        {
+            ("/v1/staff", None): httpx.Response(201, json=STAFF_MEMBER),
+            (f"/v1/staff/{member}/services", None): httpx.Response(200, json=STAFF_MEMBER),
+            (f"/v1/staff/{member}/time_off", None): httpx.Response(201, json=time_off),
+            (f"/v1/staff/{member}/time_off/{time_off['id']}", None): httpx.Response(200, json=time_off),
+        }
+    )
+    with sync_for(server) as client:
+        created = client.staff_members.create(
+            body={
+                "name": "Giulia",
+                "working_hours": [WorkingHoursSlot(days=[1, 2, 3], start="09:00", end="13:00")],
+                "service_ids": ["00000000-0000-0000-0000-000000000001"],
+            },
+            location_id=STAFF_MEMBER["location_id"],
+        )
+        client.staff_members.replace_services(member, body={"service_ids": []})
+        away = client.staff_members.create_time_off(
+            member, body={"all_day": True, "start_date": "2026-12-24", "end_date": "2026-12-26", "note": "Holidays"}
+        )
+        client.staff_members.update_time_off(member, time_off["id"], body={"note": None})
+    assert isinstance(created, StaffMember)
+    assert created.working_hours == [WorkingHoursSlot(days=[1, 2, 3], start="09:00", end="13:00")]
+    assert (away.all_day, away.start_date, away.note) == (True, "2026-12-24", None)
+    create, services, add, change = server.requests
+    assert create.method == "POST" and create.headers["Idempotency-Key"]
+    assert create.url.params["location_id"] == STAFF_MEMBER["location_id"]
+    assert json.loads(create.read()) == {
+        "name": "Giulia",
+        "working_hours": [{"days": [1, 2, 3], "start": "09:00", "end": "13:00"}],
+        "service_ids": ["00000000-0000-0000-0000-000000000001"],
+    }
+    assert (services.method, json.loads(services.read())) == ("PUT", {"service_ids": []})
+    assert json.loads(add.read())["note"] == "Holidays"
+    assert (change.method, json.loads(change.read())) == ("PATCH", {"note": None})
+
+
+def test_a_booking_names_its_staff_member_and_a_busy_one_is_a_conflict():
+    member = STAFF_MEMBER["id"]
+    busy = httpx.Response(
+        409,
+        json={"error": {"type": "conflict", "code": "staff_member_unavailable", "message": "m", "request_id": "r"}},
+    )
+    server = Server(
+        {
+            ("/v1/availability", None): httpx.Response(
+                400,
+                json={
+                    "error": {
+                        "type": "invalid_request",
+                        "code": "staff_member_not_qualified",
+                        "message": "m",
+                        "request_id": "r",
+                    }
+                },
+            ),
+            ("/v1/appointments", None): busy,
+        }
+    )
+    with sync_for(server) as client:
+        with pytest.raises(InvalidRequestError) as refused:
+            client.availability.get(
+                service_id="00000000-0000-0000-0000-000000000001",
+                from_=datetime.date(2026, 11, 2),
+                to=datetime.date(2026, 11, 2),
+                staff_member_id=member,
+            )
+        with pytest.raises(ConflictError) as raised:
+            client.appointments.create(
+                body={
+                    "client_name": "Ada",
+                    "client_surname": "Lovelace",
+                    "start_at": "2026-11-02T09:30:00+01:00",
+                    "service_id": "00000000-0000-0000-0000-000000000001",
+                    "staff_member_id": member,
+                }
+            )
+    assert (refused.value.code, raised.value.code) == ("staff_member_not_qualified", "staff_member_unavailable")
+    availability, booking = server.requests
+    assert availability.url.params["staff_member_id"] == member
+    assert json.loads(booking.read())["staff_member_id"] == member
+
+
+def test_a_reschedule_asks_for_a_staff_member_and_the_appointment_names_them():
+    member = STAFF_MEMBER["id"]
+    appointment = {
+        "id": "00000000-0000-0000-0000-000000000abc",
+        "location_id": STAFF_MEMBER["location_id"],
+        "status": "active",
+        "client": {"contact_id": None, "name": "Ada", "surname": "Lovelace", "phone_number": None},
+        "service": None,
+        "start_at": "2026-11-02T08:30:00Z",
+        "end_at": "2026-11-02T09:00:00Z",
+        "quantity": 1,
+        "staff_member_id": member,
+        "staff_requested": True,
+        "call_id": None,
+        "notes": None,
+        "created_at": "2026-10-01T08:00:00+00:00",
+        "updated_at": "2026-10-01T08:00:00+00:00",
+    }
+    server = Server({(f"/v1/appointments/{appointment['id']}", None): httpx.Response(200, json=appointment)})
+    with sync_for(server) as client:
+        moved = client.appointments.reschedule(appointment["id"], body={"staff_member_id": member})
+    assert isinstance(moved, Appointment)
+    assert (moved.staff_member_id, moved.staff_requested) == (member, True)
+    (request,) = server.requests
+    assert (request.method, json.loads(request.read())) == ("PATCH", {"staff_member_id": member})
 
 
 def test_every_body_model_has_a_dict_with_its_keys():
