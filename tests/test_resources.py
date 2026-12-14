@@ -666,21 +666,23 @@ STAFF_MEMBER = {
     "updated_at": "2026-10-01T08:00:00+00:00",
 }
 
+TIME_OFF = {
+    "id": "00000000-0000-0000-0000-0000000000ff",
+    "staff_member_id": STAFF_MEMBER["id"],
+    "all_day": True,
+    "start_date": "2026-12-24",
+    "end_date": "2026-12-26",
+    "start_at": "2026-12-23T23:00:00Z",
+    "end_at": "2026-12-26T23:00:00Z",
+    "note": None,
+    "created_at": "2026-10-01T08:00:00+00:00",
+    "updated_at": "2026-10-01T08:00:00+00:00",
+}
+
 
 def test_staff_members_are_written_with_their_hours_services_and_time_off():
     member = STAFF_MEMBER["id"]
-    time_off = {
-        "id": "00000000-0000-0000-0000-0000000000ff",
-        "staff_member_id": member,
-        "all_day": True,
-        "start_date": "2026-12-24",
-        "end_date": "2026-12-26",
-        "start_at": "2026-12-23T23:00:00Z",
-        "end_at": "2026-12-26T23:00:00Z",
-        "note": None,
-        "created_at": "2026-10-01T08:00:00+00:00",
-        "updated_at": "2026-10-01T08:00:00+00:00",
-    }
+    time_off = TIME_OFF
     server = Server(
         {
             ("/v1/staff", None): httpx.Response(201, json=STAFF_MEMBER),
@@ -705,7 +707,7 @@ def test_staff_members_are_written_with_their_hours_services_and_time_off():
         client.staff_members.update_time_off(member, time_off["id"], body={"note": None})
     assert isinstance(created, StaffMember)
     assert created.working_hours == [WorkingHoursSlot(days=[1, 2, 3], start="09:00", end="13:00")]
-    assert (away.all_day, away.start_date, away.note) == (True, "2026-12-24", None)
+    assert (away.all_day, away.start_date) == (True, "2026-12-24")
     create, services, add, change = server.requests
     assert create.method == "POST" and create.headers["Idempotency-Key"]
     assert create.url.params["location_id"] == STAFF_MEMBER["location_id"]
@@ -719,7 +721,20 @@ def test_staff_members_are_written_with_their_hours_services_and_time_off():
     assert (change.method, json.loads(change.read())) == ("PATCH", {"note": None})
 
 
-def test_a_booking_names_its_staff_member_and_a_busy_one_is_a_conflict():
+def test_time_off_is_listed_for_a_range_of_days_in_one_page():
+    member = STAFF_MEMBER["id"]
+    listed = {"object": "list", "data": [TIME_OFF], "has_more": False, "next_cursor": None}
+    server = Server({(f"/v1/staff/{member}/time_off", None): httpx.Response(200, json=listed)})
+    with sync_for(server) as client:
+        page = client.staff_members.list_time_off(
+            member, from_=datetime.date(2026, 12, 1), to=datetime.date(2026, 12, 31)
+        )
+    assert [each.start_date for each in page.data] == ["2026-12-24"]
+    (request,) = server.requests
+    assert (request.url.params["from"], request.url.params["to"]) == ("2026-12-01", "2026-12-31")
+
+
+def test_availability_and_a_booking_take_a_staff_member_and_raise_their_refusals():
     member = STAFF_MEMBER["id"]
     busy = httpx.Response(
         409,

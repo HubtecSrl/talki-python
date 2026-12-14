@@ -19,17 +19,23 @@ pass, by keyword: they sit between `quantity` and `call_id`.
   `replace_services(id, body={"service_ids": [...]})` replaces the services a
   member does. A deleted member leaves the feed without a trace: walk it again
   from the start to find deletions.
-- Time off: `list_time_off(id, from_=…, to=…)`, `create_time_off()`,
-  `update_time_off()` and `delete_time_off()`, each a `StaffTimeOff`: whole
-  days (`all_day` with `start_date` and `end_date`) or an exact range
-  (`start_at` and `end_at`), with an optional `note` that callers never hear.
+- Time off: `list_time_off(id, from_=…, to=…)` (today to a year on by
+  default), `create_time_off()`, `update_time_off()` and `delete_time_off()`,
+  each a `StaffTimeOff`: whole days (`all_day` with `start_date` and
+  `end_date`) or an exact range (`start_at` and `end_at`), with an optional
+  `note` that callers never hear. Read back, `start_at` and `end_at` are always
+  set: for whole days, the midnights that bound them in the account's timezone.
 - These calls need the new scopes `staff:read` and `staff:write`.
-- `Appointment.staff_member_id`, the member doing the booking (None when no
-  one in particular does it), and `Appointment.staff_requested`, true when the
-  client asked for that member by name.
+- `Appointment.staff_member_id`, the member doing the booking, and
+  `Appointment.staff_requested`, true when the client asked for that member by
+  name. `staff_member_id` is None when no one in particular does the service,
+  when no member was free the last time Talki assigned one, or when the member
+  was deleted.
 - `appointments.create()` and `appointments.reschedule()` take
   `staff_member_id` in the body to ask for a member; `availability.get()` takes
-  `staff_member_id=` to offer only the times that member is free.
+  `staff_member_id=` to offer only the times that member is free. On `create()`
+  it needs `service_id`; on `reschedule()` of a booking of several services it
+  raises `InvalidRequestError` (`invalid_parameter`).
 - `ErrorDetail.code` lists `staff_name_taken`,
   `staff_member_has_upcoming_bookings`, `staff_unavailable` and
   `staff_member_unavailable` (`ConflictError`), and
