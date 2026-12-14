@@ -112,6 +112,15 @@ from .service_create import ServiceCreate, ServiceCreateDict
 from .service_list import ServiceList
 from .service_ref import ServiceRef
 from .service_update import ServiceUpdate, ServiceUpdateDict
+from .staff_member import StaffMember
+from .staff_member_create import StaffMemberCreate, StaffMemberCreateDict
+from .staff_member_list import StaffMemberList
+from .staff_member_services import StaffMemberServices, StaffMemberServicesDict
+from .staff_member_update import StaffMemberUpdate, StaffMemberUpdateDict
+from .staff_time_off import StaffTimeOff
+from .staff_time_off_create import StaffTimeOffCreate, StaffTimeOffCreateDict
+from .staff_time_off_list import StaffTimeOffList
+from .staff_time_off_update import StaffTimeOffUpdate, StaffTimeOffUpdateDict
 from .tag import Tag
 from .tag_create import TagCreate, TagCreateDict
 from .tag_list import TagList
@@ -291,6 +300,20 @@ __all__ = (
     "ServiceRef",
     "ServiceUpdate",
     "ServiceUpdateDict",
+    "StaffMember",
+    "StaffMemberCreate",
+    "StaffMemberCreateDict",
+    "StaffMemberList",
+    "StaffMemberServices",
+    "StaffMemberServicesDict",
+    "StaffMemberUpdate",
+    "StaffMemberUpdateDict",
+    "StaffTimeOff",
+    "StaffTimeOffCreate",
+    "StaffTimeOffCreateDict",
+    "StaffTimeOffList",
+    "StaffTimeOffUpdate",
+    "StaffTimeOffUpdateDict",
     "Tag",
     "TagCreate",
     "TagCreateDict",

@@ -18,6 +18,7 @@ def _get_kwargs(
     to: datetime.date,
     quantity: int | Unset = 1,
     stay_length: int | None | Unset = UNSET,
+    staff_member_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -42,6 +43,13 @@ def _get_kwargs(
     else:
         json_stay_length = stay_length
     params["stay_length"] = json_stay_length
+
+    json_staff_member_id: None | str | Unset
+    if isinstance(staff_member_id, Unset):
+        json_staff_member_id = UNSET
+    else:
+        json_staff_member_id = staff_member_id
+    params["staff_member_id"] = json_staff_member_id
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -138,6 +146,7 @@ def sync_detailed(
     to: datetime.date,
     quantity: int | Unset = 1,
     stay_length: int | None | Unset = UNSET,
+    staff_member_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> Response[Availability | ErrorEnvelope]:
     """Retrieve availability
@@ -160,6 +169,9 @@ def sync_detailed(
         stay_length (int | None | Unset): Length of the stay, in the service's `range_unit`
             (nights or days). **Required for a `day_range` service and rejected for any other.** Each
             date in the range then answers whether a stay of this length can begin on it.
+        staff_member_id (None | str | Unset): Only the time this staff member is free for a whole
+            booking, as when a caller asks for them by name. They must do the service: otherwise it is
+            refused with 400 `staff_member_not_qualified`. An inactive member has no windows.
         talki_version (str | Unset):  Example: 2026-10-01.
 
     Raises:
@@ -176,6 +188,7 @@ def sync_detailed(
         to=to,
         quantity=quantity,
         stay_length=stay_length,
+        staff_member_id=staff_member_id,
         talki_version=talki_version,
     )
 
@@ -194,6 +207,7 @@ def sync(
     to: datetime.date,
     quantity: int | Unset = 1,
     stay_length: int | None | Unset = UNSET,
+    staff_member_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> Availability | ErrorEnvelope | None:
     """Retrieve availability
@@ -216,6 +230,9 @@ def sync(
         stay_length (int | None | Unset): Length of the stay, in the service's `range_unit`
             (nights or days). **Required for a `day_range` service and rejected for any other.** Each
             date in the range then answers whether a stay of this length can begin on it.
+        staff_member_id (None | str | Unset): Only the time this staff member is free for a whole
+            booking, as when a caller asks for them by name. They must do the service: otherwise it is
+            refused with 400 `staff_member_not_qualified`. An inactive member has no windows.
         talki_version (str | Unset):  Example: 2026-10-01.
 
     Raises:
@@ -233,6 +250,7 @@ def sync(
         to=to,
         quantity=quantity,
         stay_length=stay_length,
+        staff_member_id=staff_member_id,
         talki_version=talki_version,
     ).parsed
 
@@ -245,6 +263,7 @@ async def asyncio_detailed(
     to: datetime.date,
     quantity: int | Unset = 1,
     stay_length: int | None | Unset = UNSET,
+    staff_member_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> Response[Availability | ErrorEnvelope]:
     """Retrieve availability
@@ -267,6 +286,9 @@ async def asyncio_detailed(
         stay_length (int | None | Unset): Length of the stay, in the service's `range_unit`
             (nights or days). **Required for a `day_range` service and rejected for any other.** Each
             date in the range then answers whether a stay of this length can begin on it.
+        staff_member_id (None | str | Unset): Only the time this staff member is free for a whole
+            booking, as when a caller asks for them by name. They must do the service: otherwise it is
+            refused with 400 `staff_member_not_qualified`. An inactive member has no windows.
         talki_version (str | Unset):  Example: 2026-10-01.
 
     Raises:
@@ -283,6 +305,7 @@ async def asyncio_detailed(
         to=to,
         quantity=quantity,
         stay_length=stay_length,
+        staff_member_id=staff_member_id,
         talki_version=talki_version,
     )
 
@@ -299,6 +322,7 @@ async def asyncio(
     to: datetime.date,
     quantity: int | Unset = 1,
     stay_length: int | None | Unset = UNSET,
+    staff_member_id: None | str | Unset = UNSET,
     talki_version: str | Unset = UNSET,
 ) -> Availability | ErrorEnvelope | None:
     """Retrieve availability
@@ -321,6 +345,9 @@ async def asyncio(
         stay_length (int | None | Unset): Length of the stay, in the service's `range_unit`
             (nights or days). **Required for a `day_range` service and rejected for any other.** Each
             date in the range then answers whether a stay of this length can begin on it.
+        staff_member_id (None | str | Unset): Only the time this staff member is free for a whole
+            booking, as when a caller asks for them by name. They must do the service: otherwise it is
+            refused with 400 `staff_member_not_qualified`. An inactive member has no windows.
         talki_version (str | Unset):  Example: 2026-10-01.
 
     Raises:
@@ -339,6 +366,7 @@ async def asyncio(
             to=to,
             quantity=quantity,
             stay_length=stay_length,
+            staff_member_id=staff_member_id,
             talki_version=talki_version,
         )
     ).parsed

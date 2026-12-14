@@ -27,6 +27,10 @@ class AppointmentReschedule:
                 only `start_at` does NOT shift the end to preserve the duration, it moves one edge. Send both to move a booking.
                 A booking of one service with a `duration_minutes` keeps that length, or the length it has now: a move that
                 changes it is refused with 400 `invalid_parameter`.
+            staff_member_id (None | str | Unset): The staff member the client asks for from now on, from `GET /v1/staff`:
+                the booking gets them at its current or new time (`staff_requested` true), or the request is refused with the
+                codes `POST /v1/appointments` uses. Null leaves the member unchanged. Refused with 400 `invalid_parameter` on a
+                booking of several services, whose members are set in Talki.
     """
 
     client_name: None | str | Unset = UNSET
@@ -34,6 +38,7 @@ class AppointmentReschedule:
     client_phone_number: None | str | Unset = UNSET
     start_at: datetime.datetime | None | Unset = UNSET
     end_at: datetime.datetime | None | Unset = UNSET
+    staff_member_id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,6 +76,12 @@ class AppointmentReschedule:
         else:
             end_at = self.end_at
 
+        staff_member_id: None | str | Unset
+        if isinstance(self.staff_member_id, Unset):
+            staff_member_id = UNSET
+        else:
+            staff_member_id = self.staff_member_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -84,6 +95,8 @@ class AppointmentReschedule:
             field_dict["start_at"] = start_at
         if end_at is not UNSET:
             field_dict["end_at"] = end_at
+        if staff_member_id is not UNSET:
+            field_dict["staff_member_id"] = staff_member_id
 
         return field_dict
 
@@ -152,12 +165,22 @@ class AppointmentReschedule:
 
         end_at = _parse_end_at(d.pop("end_at", UNSET))
 
+        def _parse_staff_member_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        staff_member_id = _parse_staff_member_id(d.pop("staff_member_id", UNSET))
+
         appointment_reschedule = cls(
             client_name=client_name,
             client_surname=client_surname,
             client_phone_number=client_phone_number,
             start_at=start_at,
             end_at=end_at,
+            staff_member_id=staff_member_id,
         )
 
         appointment_reschedule.additional_properties = d
@@ -189,3 +212,4 @@ class AppointmentRescheduleDict(TypedDict, total=False):
     client_phone_number: str | None
     start_at: datetime.datetime | str | None
     end_at: datetime.datetime | str | None
+    staff_member_id: str | None

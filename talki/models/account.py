@@ -64,8 +64,9 @@ class Account:
                 sono l'assistente virtuale di Studio Rossi." One that is only a greeting, such as "Ciao" or "Buongiorno a
                 tutti", is followed by ", sono": "Ciao, sono l'assistente virtuale di Studio Rossi." Any other opening, such as
                 one that ends on a name, is followed by a comma: "Buongiorno, sono Isa, l'assistente virtuale di Studio Rossi."
-                Null means the default opening, "Buongiorno, sta parlando con Talki". A custom opening is spoken only while the
-                account's plan includes it; otherwise the default is used and this value is kept.
+                Null means the default opening, "Buongiorno, sta parlando con Talki", or "Buongiorno" on an account managed by a
+                partner that offers Talki under its own brand. A custom opening is spoken only while the account's plan includes
+                it; otherwise the default is used and this value is kept.
             multilingual_enabled (bool): True when the assistant may switch to English, French, German or Spanish to follow
                 the caller. False keeps every call in Italian. The opening is always in Italian.
             languages (AccountLanguages): The languages the assistant speaks on calls, ISO 639-1. Read only: change them
