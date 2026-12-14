@@ -40,6 +40,11 @@ class Appointment:
             quantity (int): Party size the booking carries — covers, people, items — for a service that asks for one
                 (`asks_quantity` on `GET /v1/services`). Always 1 for a service that does not, so you can read it
                 unconditionally. It is the booking's total, not a breakdown per resource or unit.
+            staff_member_id (None | str): The staff member doing the booking (`GET /v1/staff`). Null when the service is
+                done by no one in particular, when no member was free the last time Talki assigned one, or when the member was
+                deleted. For a booking of several services made in Talki, the member of the first.
+            staff_requested (bool): True when the client asked for this staff member by name: a move keeps them, or is
+                refused. False when Talki picked a free member who does the service, and a move may give the booking another.
             call_id (None | str): The call this booking was taken on, or null when it was not made on a call (entered in the
                 Talki app or created through this API).
             notes (None | str): The note on the booking, as the business sees it beside it: what `POST /v1/appointments`
@@ -58,6 +63,8 @@ class Appointment:
     start_at: datetime.datetime
     end_at: datetime.datetime
     quantity: int
+    staff_member_id: None | str
+    staff_requested: bool
     call_id: None | str
     notes: None | str
     created_at: datetime.datetime
@@ -87,6 +94,11 @@ class Appointment:
 
         quantity = self.quantity
 
+        staff_member_id: None | str
+        staff_member_id = self.staff_member_id
+
+        staff_requested = self.staff_requested
+
         call_id: None | str
         call_id = self.call_id
 
@@ -109,6 +121,8 @@ class Appointment:
                 "start_at": start_at,
                 "end_at": end_at,
                 "quantity": quantity,
+                "staff_member_id": staff_member_id,
+                "staff_requested": staff_requested,
                 "call_id": call_id,
                 "notes": notes,
                 "created_at": created_at,
@@ -153,6 +167,15 @@ class Appointment:
 
         quantity = d.pop("quantity")
 
+        def _parse_staff_member_id(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        staff_member_id = _parse_staff_member_id(d.pop("staff_member_id"))
+
+        staff_requested = d.pop("staff_requested")
+
         def _parse_call_id(data: object) -> None | str:
             if data is None:
                 return data
@@ -180,6 +203,8 @@ class Appointment:
             start_at=start_at,
             end_at=end_at,
             quantity=quantity,
+            staff_member_id=staff_member_id,
+            staff_requested=staff_requested,
             call_id=call_id,
             notes=notes,
             created_at=created_at,

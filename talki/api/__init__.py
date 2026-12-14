@@ -19,6 +19,7 @@ from .pending_contacts import AsyncPendingContactsResource, PendingContactsResou
 from .resources import AsyncResourcesResource, ResourcesResource
 from .sandbox import AsyncSandboxResource, SandboxResource
 from .services import AsyncServicesResource, ServicesResource
+from .staff_members import AsyncStaffMembersResource, StaffMembersResource
 from .tags import AsyncTagsResource, TagsResource
 from .unresolved_requests import AsyncUnresolvedRequestsResource, UnresolvedRequestsResource
 from .usage import AsyncUsageResource, UsageResource
@@ -108,6 +109,11 @@ class Resources:
     def services(self) -> ServicesResource:
         """The `services` operations."""
         return ServicesResource(self.client)
+
+    @cached_property
+    def staff_members(self) -> StaffMembersResource:
+        """The `staff_members` operations."""
+        return StaffMembersResource(self.client)
 
     @cached_property
     def tags(self) -> TagsResource:
@@ -219,6 +225,11 @@ class AsyncResources:
     def services(self) -> AsyncServicesResource:
         """The `services` operations."""
         return AsyncServicesResource(self.client)
+
+    @cached_property
+    def staff_members(self) -> AsyncStaffMembersResource:
+        """The `staff_members` operations."""
+        return AsyncStaffMembersResource(self.client)
 
     @cached_property
     def tags(self) -> AsyncTagsResource:

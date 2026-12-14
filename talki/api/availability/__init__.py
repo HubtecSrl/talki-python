@@ -32,6 +32,7 @@ class AvailabilityResourceWithRawResponse(_resource.Resource):
         to: datetime.date,
         quantity: int | Unset = 1,
         stay_length: int | None | Unset = UNSET,
+        staff_member_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> _resource.RawResponse[Availability]:
         """`talki.availability.get`, returning the whole answer."""
@@ -43,6 +44,7 @@ class AvailabilityResourceWithRawResponse(_resource.Resource):
                 to=to,
                 quantity=quantity,
                 stay_length=stay_length,
+                staff_member_id=staff_member_id,
                 talki_version=talki_version,
             )
         )
@@ -66,6 +68,7 @@ class AvailabilityResource(_resource.Resource):
         to: datetime.date,
         quantity: int | Unset = 1,
         stay_length: int | None | Unset = UNSET,
+        staff_member_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> Availability:
         """Retrieve availability
@@ -88,6 +91,9 @@ class AvailabilityResource(_resource.Resource):
             stay_length (int | None | Unset): Length of the stay, in the service's `range_unit`
                 (nights or days). **Required for a `day_range` service and rejected for any other.** Each
                 date in the range then answers whether a stay of this length can begin on it.
+            staff_member_id (None | str | Unset): Only the time this staff member is free for a whole
+                booking, as when a caller asks for them by name. They must do the service: otherwise it is
+                refused with 400 `staff_member_not_qualified`. An inactive member has no windows.
             talki_version (str | Unset):  Example: 2026-10-01.
 
         Raises:
@@ -104,6 +110,7 @@ class AvailabilityResource(_resource.Resource):
                 to=to,
                 quantity=quantity,
                 stay_length=stay_length,
+                staff_member_id=staff_member_id,
                 talki_version=talki_version,
             )
         ).parse()
@@ -122,6 +129,7 @@ class AsyncAvailabilityResourceWithRawResponse(_resource.Resource):
         to: datetime.date,
         quantity: int | Unset = 1,
         stay_length: int | None | Unset = UNSET,
+        staff_member_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> _resource.RawResponse[Availability]:
         """`talki.availability.get`, returning the whole answer."""
@@ -133,6 +141,7 @@ class AsyncAvailabilityResourceWithRawResponse(_resource.Resource):
                 to=to,
                 quantity=quantity,
                 stay_length=stay_length,
+                staff_member_id=staff_member_id,
                 talki_version=talki_version,
             )
         )
@@ -156,6 +165,7 @@ class AsyncAvailabilityResource(_resource.Resource):
         to: datetime.date,
         quantity: int | Unset = 1,
         stay_length: int | None | Unset = UNSET,
+        staff_member_id: None | str | Unset = UNSET,
         talki_version: str | Unset = UNSET,
     ) -> Availability:
         """Retrieve availability
@@ -178,6 +188,9 @@ class AsyncAvailabilityResource(_resource.Resource):
             stay_length (int | None | Unset): Length of the stay, in the service's `range_unit`
                 (nights or days). **Required for a `day_range` service and rejected for any other.** Each
                 date in the range then answers whether a stay of this length can begin on it.
+            staff_member_id (None | str | Unset): Only the time this staff member is free for a whole
+                booking, as when a caller asks for them by name. They must do the service: otherwise it is
+                refused with 400 `staff_member_not_qualified`. An inactive member has no windows.
             talki_version (str | Unset):  Example: 2026-10-01.
 
         Raises:
@@ -194,6 +207,7 @@ class AsyncAvailabilityResource(_resource.Resource):
                 to=to,
                 quantity=quantity,
                 stay_length=stay_length,
+                staff_member_id=staff_member_id,
                 talki_version=talki_version,
             )
         ).parse()

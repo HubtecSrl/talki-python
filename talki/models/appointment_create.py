@@ -40,6 +40,11 @@ class AppointmentCreate:
                 Omitted means 1, which a service with `min_quantity` of 2 or more refuses. Default: 1.
             notes (None | str | Unset): Customer-visible note on the booking, shown to the business alongside it. Null to
                 leave it empty.
+            staff_member_id (None | str | Unset): The staff member the client asks for, from `GET /v1/staff`: the booking
+                gets that member (`staff_requested` true) or is refused, with 400 `staff_member_not_qualified` when they do not
+                do the service and 409 `staff_member_unavailable` when they are busy, away, outside their hours or inactive.
+                Needs `service_id`. Omit it to let Talki pick a free member who does the service; when the service has members
+                and none is free, the booking is refused with 409 `staff_unavailable`.
     """
 
     client_name: str
@@ -50,6 +55,7 @@ class AppointmentCreate:
     end_at: datetime.datetime | None | Unset = UNSET
     quantity: int | Unset = 1
     notes: None | str | Unset = UNSET
+    staff_member_id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -87,6 +93,12 @@ class AppointmentCreate:
         else:
             notes = self.notes
 
+        staff_member_id: None | str | Unset
+        if isinstance(self.staff_member_id, Unset):
+            staff_member_id = UNSET
+        else:
+            staff_member_id = self.staff_member_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -106,6 +118,8 @@ class AppointmentCreate:
             field_dict["quantity"] = quantity
         if notes is not UNSET:
             field_dict["notes"] = notes
+        if staff_member_id is not UNSET:
+            field_dict["staff_member_id"] = staff_member_id
 
         return field_dict
 
@@ -164,6 +178,15 @@ class AppointmentCreate:
 
         notes = _parse_notes(d.pop("notes", UNSET))
 
+        def _parse_staff_member_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        staff_member_id = _parse_staff_member_id(d.pop("staff_member_id", UNSET))
+
         appointment_create = cls(
             client_name=client_name,
             client_surname=client_surname,
@@ -173,6 +196,7 @@ class AppointmentCreate:
             end_at=end_at,
             quantity=quantity,
             notes=notes,
+            staff_member_id=staff_member_id,
         )
 
         appointment_create.additional_properties = d
@@ -207,3 +231,4 @@ class AppointmentCreateDict(TypedDict, total=False):
     end_at: datetime.datetime | str | None
     quantity: int
     notes: str | None
+    staff_member_id: str | None

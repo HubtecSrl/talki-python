@@ -316,8 +316,8 @@ class WhatsappResource(_resource.Resource):
 
          Add a rule for a number. A number holds one rule: change it with `PATCH`. Requires `Idempotency-
         Key`. Requires `whatsapp:write`. Limited to 120 requests per minute per account (API key) or per
-        installation (OAuth), and to 20 creations per minute shared by the services, resources, tags, caller
-        rules and WhatsApp contact rules you create.
+        installation (OAuth), and to 20 creations per minute shared by the services, resources, staff
+        members, tags, caller rules and WhatsApp contact rules you create.
 
         Args:
             talki_version (str | Unset):  Example: 2026-10-01.
@@ -921,8 +921,8 @@ class AsyncWhatsappResource(_resource.Resource):
 
          Add a rule for a number. A number holds one rule: change it with `PATCH`. Requires `Idempotency-
         Key`. Requires `whatsapp:write`. Limited to 120 requests per minute per account (API key) or per
-        installation (OAuth), and to 20 creations per minute shared by the services, resources, tags, caller
-        rules and WhatsApp contact rules you create.
+        installation (OAuth), and to 20 creations per minute shared by the services, resources, staff
+        members, tags, caller rules and WhatsApp contact rules you create.
 
         Args:
             talki_version (str | Unset):  Example: 2026-10-01.
